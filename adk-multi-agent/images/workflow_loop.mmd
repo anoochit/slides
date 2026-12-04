@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Loop ["Loop Agent Workflow"]
+        A["Agent A"] --> B["Agent B"]
+        B --> Decision{"Loop >= 3 Times OR<br>Requirement Met?"}
+        
+        %% Loop Back Path
+        Decision -- No --> B
+    end
+
+    S(["Start"]) --> A
+
+    %% Exit Paths
+    Decision -- Yes --> Exit(["End"])

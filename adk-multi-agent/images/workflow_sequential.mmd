@@ -1,0 +1,14 @@
+flowchart LR
+
+  subgraph "Sequential Agent Workflow"
+    A["Agent A"]
+    B["Agent B"]
+    C["Agent C"]
+
+    
+  end
+
+  S(["Start"]) --> A
+  A --> B
+  B --> C
+  C --> Exit(["End"])

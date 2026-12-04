@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "search-blog-post": {
+      "commit": "cc7d944bd328cab625a2f4e5ea569ee870a758a7",
+      "computedHash": "7b3b5467d3cbc080841b0003dae47938c843199a6cd5f0ddc06efc02d845dfb0",
+      "skillPath": "search-blog-post/SKILL.md",
+      "source": "RedLine-Software/skills",
+      "sourceType": "github"
+    },
+    "slidev": {
+      "commit": "dd05e1d93e4fd1aa23ff68714f25886abac92be2",
+      "computedHash": "e16fe3f6e5c5d5ad1c156ca9250d89b455aed2663b9482e9dbdf59a4ea8c2364",
+      "skillPath": "skills/slidev/SKILL.md",
+      "source": "slidevjs/slidev",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

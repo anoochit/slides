@@ -1,0 +1,17 @@
+flowchart TD
+    Start([Start]) --> Supervisor
+
+    subgraph Hierarchy ["Hierarchical System"]
+        Supervisor{"Supervisor<br>Agent"}
+        A["Agent A"]
+        B["Agent B"]
+        C["Agent C"]
+
+        %% Control Flow
+        Supervisor <--> A
+        Supervisor <--> B
+        Supervisor <--> C
+    end
+
+    %% Exit Condition
+    Supervisor -- "Goal Met OR Loop > 3" --> Exit([Exit])
