@@ -340,7 +340,7 @@ The canonical multi-agent use case: a chart stage produces a 900 KB PNG the narr
     <div class="kicker kicker-teal !mb-1">Serving bytes to the client</div>
     <div v-click class="pdf-card !py-3 !px-4">
       <h3 class="!text-[0.9rem] !mb-0.5 text-accent-blue">App endpoint</h3>
-      <p class="!m-0 !text-[0.8rem]">Your API loads the artifact with <code>load_artifact</code> and streams it back — simplest; keep it authenticated per user.</p>
+      <p class="!m-0 !text-[0.8rem]">Your API loads the artifact with <code>load_artifact</code> and streams it back — simplest; keep it authenticated per user. <code>adk api_server</code> ships one — next slide.</p>
     </div>
     <div v-click class="pdf-card !py-3 !px-4">
       <h3 class="!text-[0.9rem] !mb-0.5 text-accent-teal">Signed URLs (GCS)</h3>
@@ -360,7 +360,54 @@ Conversation uploads live in artifacts; state keeps a filename. Session scope fo
 
 ---
 
-<div class="kicker kicker-teal">08 / Way 3 · Tool Output Channels</div>
+<div class="kicker kicker-teal">08 / Serving · ADK API Server</div>
+
+# Show the Artifact, Not the Base64
+
+<div class="grid grid-cols-[1.1fr_1fr] gap-8 items-start mt-3">
+  <div>
+    <div class="kicker !mb-2">Artifact REST endpoints</div>
+
+| Method | Endpoint | Returns |
+| --- | --- | --- |
+| `GET` | `/artifacts` | `["chart.png", "user:profile.png"]` |
+| `GET` | `/artifacts/chart.png` | latest `Part`, `data` base64 |
+| `GET` | `/artifacts/chart.png?version=3` | pinned version |
+| `GET` | `/artifacts/chart.png/versions` | `[0, 1, 2, 3]` |
+| `POST` | `/artifacts` | save → `ArtifactVersion` |
+| `DELETE` | `/artifacts/chart.png` | every version |
+
+  <div v-click class="pdf-card-white mt-4 !py-3 !px-4">
+    <p class="!m-0 !text-[0.82rem]">
+      All under <code>/apps/{app}/users/{u}/sessions/{s}/artifacts</code>. The body is a <code>google.genai.types.Part</code> — <code>inlineData.data</code> is base64, <code>inlineData.mimeType</code> is the contract.
+    </p>
+  </div>
+  </div>
+  <div class="flex flex-col gap-3">
+    <div class="kicker kicker-teal !mb-1">Delta → fetch → render</div>
+    <div v-click class="pdf-card !py-3 !px-4">
+      <h3 class="!text-[0.9rem] !mb-0.5 text-accent-blue">1 · Read the pointer</h3>
+      <p class="!m-0 !text-[0.8rem]"><code>/run</code> returns <code>actions.artifactDelta == {filename: version}</code>; <code>/run_sse</code> splits it into a content event and a delta-only event.</p>
+    </div>
+    <div v-click class="pdf-card !py-3 !px-4">
+      <h3 class="!text-[0.9rem] !mb-0.5 text-accent-teal">2 · Fetch and decode</h3>
+      <p class="!m-0 !text-[0.8rem]">One GET per file, <code>?version=3</code> to pin it. <code>user:</code> names still need a session segment but resolve against app + user.</p>
+    </div>
+    <div v-click class="pdf-card-blue !py-3 !px-4">
+      <p class="!m-0 !text-[0.8rem]">
+        <strong>No auth on the server.</strong> Every session and artifact endpoint is open to whoever can reach the port — bind to <code>127.0.0.1</code> and put your own layer in front.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!--
+The run only tells you that a filename and version exist. adk api_server exposes the store under /apps/…/sessions/…/artifacts, so the client fetches once, decodes the base64, and streams it back with the right Content-Type. The server itself has no authentication, so it stays on localhost or behind your own auth.
+-->
+
+---
+
+<div class="kicker">09 / Way 3 · Tool Output Channels</div>
 
 # The Three-Way Decision
 
@@ -389,7 +436,7 @@ Tools that produce binary are the highest-leverage place to apply artifacts. The
 
 ---
 
-<div class="kicker">09 / Way 4 · Cross-Session Files</div>
+<div class="kicker kicker-teal">10 / Way 4 · Cross-Session Files</div>
 
 # `user:` Artifacts as a Per-User File Store
 
@@ -433,7 +480,7 @@ With a durable service, a user-prefixed filename behaves like a small per-user f
 
 ---
 
-<div class="kicker kicker-teal">10 / Way 5 · Agent File Tools</div>
+<div class="kicker">11 / Way 5 · Agent File Tools</div>
 
 # File Tools Backed by Artifacts
 
@@ -489,7 +536,7 @@ A file tool that writes to raw disk re-solves isolation from scratch. Artifacts 
 
 ---
 
-<div class="kicker">11 / Way 6 · Versioning</div>
+<div class="kicker kicker-teal">12 / Way 6 · Versioning</div>
 
 # Versioning as Workflow History
 
@@ -544,7 +591,7 @@ Because every save increments a version, artifacts double as an append-only draf
 
 ---
 
-<div class="kicker kicker-teal">12 / Way 7 · Lifecycle &amp; Privacy</div>
+<div class="kicker">13 / Way 7 · Lifecycle &amp; Privacy</div>
 
 # The “Forget Me” Flow
 
@@ -599,7 +646,7 @@ Artifacts are long-lived personal data — part of any GDPR or CCPA erasure stor
 
 ---
 
-<div class="kicker">13 / Decision Table</div>
+<div class="kicker kicker-teal">14 / Decision Table</div>
 
 # State or Artifact?
 
@@ -631,7 +678,7 @@ When in doubt: small serializable values go to state, bulk and binary go to arti
 
 ---
 
-<div class="kicker kicker-teal">14 / Failure Modes</div>
+<div class="kicker">15 / Failure Modes</div>
 
 # Eight Ways This Breaks in Production
 
@@ -693,7 +740,7 @@ Eight failure modes, from forgotten wiring to history re-sending the world. The 
 
 ---
 
-<div class="kicker">15 / Checklist</div>
+<div class="kicker kicker-teal">16 / Checklist</div>
 
 # Ship Checklist
 
@@ -766,7 +813,7 @@ Ten things to verify before shipping: wiring, production service, MIME types, po
 
 ---
 
-<div class="kicker kicker-teal">16 / Further Reading</div>
+<div class="kicker">17 / Further Reading</div>
 
 # Sources &amp; Deep Dives
 

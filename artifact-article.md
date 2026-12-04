@@ -178,14 +178,104 @@ Session scope for conversation-scoped uploads; the `user:` prefix for genuinely 
 
 The artifact service is your *internal* store; the browser still needs a fetch path:
 
-1. **App endpoint:** your API loads the artifact with `load_artifact` and streams it back — simplest, keep it authenticated per user.
+1. **App endpoint:** your API loads the artifact with `load_artifact` and streams it back — simplest, keep it authenticated per user. If you serve the agent through `adk api_server`, ADK already ships this endpoint (next section).
 2. **Signed URLs (GCS):** for large files, generate a short-lived signed URL from the bucket so bytes bypass your server entirely.
 
 Never inline the blob into an agent message or state value for the sake of delivery: the model does not need the bytes to know a file exists.
 
 ---
 
-## 4. Way 3 — Choosing the right channel for tool outputs (the three-way decision)
+## 4. Showing artifacts over the ADK API server
+
+`adk api_server` (or `fast_api.py` in your own FastAPI app) exposes the artifact store over REST. The client's job is always the same three steps:
+
+1. **Read the pointer.** A `/run` event carries `actions.artifactDelta` — a `{filename: version}` map telling you *what changed*, not the bytes.
+2. **Fetch.** One `GET` per file against the artifacts endpoint, with `?version=` to pin the exact version the delta named.
+3. **Decode and render.** The body is a `google.genai.types.Part`: `inlineData.data` is base64, `inlineData.mimeType` is the contract for how to display it.
+
+### The endpoints
+
+All artifact routes live under a session:
+
+```
+/apps/{app_name}/users/{user_id}/sessions/{session_id}/artifacts
+```
+
+| Method | Path (relative to the prefix above) | Returns |
+| --- | --- | --- |
+| `GET` | `/artifacts` | `["chart.png", "user:profile.png"]` |
+| `GET` | `/artifacts/{name}` | latest version as a `Part` (base64 body) |
+| `GET` | `/artifacts/{name}?version=3` | pinned version |
+| `GET` | `/artifacts/{name}/versions` | `[0, 1, 2, 3]` |
+| `GET` | `/artifacts/{name}/versions/3` | that version as a `Part` (`latest` also accepted) |
+| `GET` | `/artifacts/{name}/versions` + `/metadata` variants | `ArtifactVersion` metadata only |
+| `POST` | `/artifacts` | save `{filename, artifact, customMetadata}` → `ArtifactVersion` |
+| `DELETE` | `/artifacts/{name}` | removes every version |
+
+A `GET` response body looks exactly like the upload shape used by `/run`:
+
+```json
+{
+  "inlineData": {
+    "mimeType": "image/png",
+    "data": "iVBORw0KGgoAAAANSUhEUg..."
+  }
+}
+```
+
+### Decode and stream it back
+
+Your app endpoint is a thin translate-and-forward:
+
+```python
+import base64
+
+import httpx
+from fastapi import FastAPI
+from fastapi.responses import Response
+
+app = FastAPI()
+ADK = "http://127.0.0.1:8000"
+
+
+@app.get("/files/{session_id}/{name:path}")
+async def get_file(session_id: str, name: str, version: int | None = None):
+    url = f"{ADK}/apps/my_app/users/me/sessions/{session_id}/artifacts/{name}"
+    if version is not None:
+        url += f"?version={version}"
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(url)
+        resp.raise_for_status()
+        part = resp.json()["inlineData"]
+
+    return Response(
+        content=base64.b64decode(part["data"]),
+        media_type=part["mimeType"],
+    )
+```
+
+Two things this endpoint should do for you: authenticate the caller (the ADK server does not), and set `Cache-Control` — an artifact version is immutable, so `max-age` is safe and free.
+
+### `/run` vs `/run_sse`: where the delta lands
+
+The delta map travels on the content event, but the two transports shape it differently:
+
+- **`POST /run`** — returns `list[Event]`; the content event keeps `actions.artifactDelta` attached.
+- **`POST /run_sse`** — the server *splits* it: first a content event with the delta cleared, then a separate content-less "action-only" event carrying `actions.artifactDelta`. ADK Web renders artifacts from both frames during part processing *and* action processing.
+
+If your SSE client only inspects events that have `content`, you will silently miss every artifact. Handle the content-less action event too.
+
+### Gotchas
+
+- **No authentication.** The API server's session and artifact endpoints are open to anyone who can reach the port. Bind to `127.0.0.1` and put your own auth layer in front — never expose it publicly as-is.
+- **`user:` names still need a session in the URL.** `user:profile.png` resolves against app + user, but the route still requires the `/sessions/{session_id}/` segment. Any session id for that user works.
+- **`{name:path}` swallows slashes.** Filenames with directories (`reports/2026/q1.pdf`) work, which is also why the route param is declared `:path`.
+- **Metadata vs bytes.** `/versions` and `/versions/{v}/metadata` return `ArtifactVersion` (`version`, `canonicalUri`, `customMetadata`, `createTime`, `mimeType`) — cheap for building a file picker; only fetch the `Part` when the user asks for content.
+- **Deletion is all-or-nothing.** `DELETE /artifacts/{name}` removes every version; there is no per-version delete over HTTP.
+
+---
+
+## 5. Way 3 — Choosing the right channel for tool outputs (the three-way decision)
 
 Tools that produce binary are the highest-leverage place to apply artifacts. The decision depends on *who needs to consume the payload*:
 
@@ -226,7 +316,7 @@ If the LLM only needs to tell the user a PDF is ready, return a link. Never pass
 
 ---
 
-## 5. Way 4 — Cross-session user memory for files (`user:` artifacts)
+## 6. Way 4 — Cross-session user memory for files (`user:` artifacts)
 
 Artifacts are not just per-conversation scratch. With a durable service, a `user:`-prefixed filename behaves like a small per-user file store: a profile image, a brand kit, a repeatedly edited contract template — written once in session A, read in session Z.
 
@@ -244,7 +334,7 @@ Note that `list_artifact_keys()` returns session filenames *and* the user's `use
 
 ---
 
-## 6. Way 5 — Backing agent file tools with artifacts
+## 7. Way 5 — Backing agent file tools with artifacts
 
 A file tool that writes to raw disk has to re-solve path confinement, traversal defense, quotas, and cleanup. Artifacts give you a store that is already namespaced by app, user, and session, already versioned, and already isolated per tenant:
 
@@ -272,7 +362,7 @@ There is no path to traverse because the "path" is a key in a namespaced store, 
 
 ---
 
-## 7. Way 6 — Versioning as workflow history
+## 8. Way 6 — Versioning as workflow history
 
 Because every save increments a version, artifacts double as an append-only draft history. A document-generation agent that revises `contract.pdf` three times in one conversation produces v0, v1, v2 — all readable:
 
@@ -285,7 +375,7 @@ That gives you **rewind and replay** semantics for free: after a bad turn, reloa
 
 ---
 
-## 8. Way 7 — Lifecycle, privacy, and the "forget me" flow
+## 9. Way 7 — Lifecycle, privacy, and the "forget me" flow
 
 Artifacts are also long-lived personal data — which makes them part of any GDPR/CCPA erasure story. The good news: unlike ADK's `MemoryService` (which exposes ingestion and search but **no per-entry delete**), the artifact service exposes deletion including version history:
 
@@ -310,7 +400,7 @@ Pair it with session deletion (`list_sessions` → `delete_session`) and `user:`
 
 ---
 
-## 9. Decision table: state or artifact?
+## 10. Decision table: state or artifact?
 
 | You need to… | Use |
 | --- | --- |
@@ -325,7 +415,7 @@ State values must be serializable (strings, numbers, booleans, simple lists/dict
 
 ---
 
-## 10. Common failure modes
+## 11. Common failure modes
 
 1. **Forgetting `artifact_service=` on the `Runner`.** Every save/load raises `ValueError` — often in production, at first use. Wire it at startup.
 2. **Bytes in state.** Base64 blobs make the session document balloon, every future turn re-read them, and the `SessionService` may fail to serialize. State stays in kilobytes; artifacts carry the megabytes.
@@ -340,7 +430,7 @@ State values must be serializable (strings, numbers, booleans, simple lists/dict
 
 ---
 
-## 11. Checklist
+## 12. Checklist
 
 - [ ] `artifact_service=` is passed to the `Runner` — otherwise every artifact call raises.
 - [ ] Production uses `GcsArtifactService` (bucket + credentials), not `InMemoryArtifactService`.
@@ -349,7 +439,7 @@ State values must be serializable (strings, numbers, booleans, simple lists/dict
 - [ ] Producers return pointer metadata from tools, never the payload.
 - [ ] Pipelines pin `version=` when reading; interactive flows deliberately use latest.
 - [ ] Session-scoped filenames for per-run outputs; `user:` prefix for genuinely cross-session files.
-- [ ] Client fetch paths (app endpoint or signed URL) enforce per-user authorization.
+- [ ] Client fetch paths (app endpoint or signed URL) enforce per-user authorization — including over `adk api_server`, which ships with none.
 - [ ] Stages without conversation needs run with `include_contents="none"`.
 - [ ] Deletion/lifecycle covers artifacts (versions included) alongside sessions and `user:` state.
 
@@ -357,7 +447,7 @@ State values must be serializable (strings, numbers, booleans, simple lists/dict
 
 ## Takeaway
 
-ADK artifacts are one small API — `save_artifact`, `load_artifact`, `list_artifact_keys`, `delete_artifact` — that unlock at least seven distinct application patterns: clean multi-agent handoffs, attachment storage, the right channel for binary tool outputs, per-user file stores, versioned agent file tools, draft/rewind history, and compliant erasure. The unifying idea is a *pipeline of references*: state says what exists and where, artifacts hold what it weighs, and prompts receive only the text a model can act on. Keep those three channels separate and you can add stages, files, and users without your token bill — or your context window — growing with every byte you produce.
+ADK artifacts are one small API — `save_artifact`, `load_artifact`, `list_artifact_keys`, `delete_artifact` — that unlock at least seven distinct application patterns: clean multi-agent handoffs, attachment storage, the right channel for binary tool outputs, per-user file stores, versioned agent file tools, draft/rewind history, and compliant erasure. It is also one REST surface: `adk api_server` serves the same store under `/apps/…/sessions/…/artifacts`, so a client that reads `actions.artifactDelta`, fetches the version, and decodes the base64 `Part` can render any of these files without your app writing a byte-moving endpoint of its own. The unifying idea is a *pipeline of references*: state says what exists and where, artifacts hold what it weighs, and prompts receive only the text a model can act on. Keep those three channels separate and you can add stages, files, and users without your token bill — or your context window — growing with every byte you produce.
 
 ## Sources
 
@@ -369,3 +459,4 @@ ADK artifacts are one small API — `save_artifact`, `load_artifact`, `list_arti
 - File System and Disk I/O Tools: Safe Workspace Isolation for Agents — https://blog.redlinesoft.net/posts/file-system-tools-workspace-isolation (md: https://blog.redlinesoft.net/posts/file-system-tools-workspace-isolation.md)
 - Implementing a User Forget-Me Tool for GDPR/CCPA Compliance in ADK — https://blog.redlinesoft.net/posts/adk-forget-me-tool-gdpr-ccpa (md: https://blog.redlinesoft.net/posts/adk-forget-me-tool-gdpr-ccpa.md)
 - Google ADK Documentation — Artifacts: https://adk.dev/artifacts/
+- Google ADK Documentation — API Server: https://adk.dev/runtime/api-server/
