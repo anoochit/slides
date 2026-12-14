@@ -39,29 +39,29 @@ Welcome to ADK Agent Swarm. Today we'll walk through how to build a declarative,
 
 # Why Monolithic Agents Break Down
 
-<div class="grid grid-cols-[1fr_1px_1fr] gap-8 items-stretch mt-5">
-  <div v-click class="pdf-card flex flex-col justify-center gap-3.5">
-    <h2 class="!m-0 !text-[1.12rem] text-accent-slate">Static Architectures</h2>
-    <p class="!m-0 !text-[0.88rem]">
+<div class="grid-divider">
+  <div v-click class="pdf-card card-stack-center">
+    <h2 class="card-title text-accent-slate">Static Architectures</h2>
+    <p>
       <strong>Instruction Dilution:</strong> Giant prompts degrade task precision.
     </p>
-    <p class="!m-0 !text-[0.88rem]">
+    <p>
       <strong>Rigid Rosters:</strong> Specialists require manual code edits.
     </p>
-    <p class="!m-0 !text-[0.88rem]">
+    <p>
       <strong>Zero Adaptation:</strong> Unanticipated domains cause failures.
     </p>
   </div>
   <div class="pdf-divider-v"></div>
-  <div v-click class="pdf-card-blue flex flex-col justify-center gap-3.5">
-    <h2 class="!m-0 !text-[1.12rem] text-accent-blue">ADK Agent Swarm</h2>
-    <p class="!m-0 !text-[0.88rem]">
+  <div v-click class="pdf-card-blue card-stack-center">
+    <h2 class="card-title text-accent-blue">ADK Agent Swarm</h2>
+    <p>
       <strong>Focused Personas:</strong> Sharp instructions per specialist.
     </p>
-    <p class="!m-0 !text-[0.88rem]">
+    <p>
       <strong>Runtime Spawning:</strong> Coordinator creates missing agents live.
     </p>
-    <p class="!m-0 !text-[0.88rem]">
+    <p>
       <strong>Auto-Persistence:</strong> New agents survive system restarts.
     </p>
   </div>
@@ -77,34 +77,34 @@ Single monolithic agents degrade as prompts grow. ADK Agent Swarm keeps personas
 
 # Four Core Design Decisions
 
-<div class="grid grid-cols-4 gap-4 mt-7">
-  <div v-click class="pdf-card-white flex flex-col gap-2">
-    <svg class="w-6 h-6 text-accent-blue mb-1" viewBox="0 0 24 24" fill="currentColor">
+<div class="grid-4">
+  <div v-click class="pdf-card-white card-stack">
+    <svg class="svg-icon text-accent-blue" viewBox="0 0 24 24" fill="currentColor">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-3.5 14.5-2.5-2.5 2.5-2.5 1.06 1.06L10.12 14l1.44 1.44-1.06 1.06zm3 0-1.06-1.06L13.88 14l-1.44-1.44 1.06-1.06L16 14l-2.5 2.5zM13 9V3.5L18.5 9H13z"/>
     </svg>
-    <h3 class="!m-0">YAML-First Roster</h3>
-    <p class="!m-0 !text-[0.82rem]">Declarative definitions in one file.</p>
+    <h3>YAML-First Roster</h3>
+    <p>Declarative definitions in one file.</p>
   </div>
-  <div v-click class="pdf-card-white flex flex-col gap-2">
-    <svg class="w-6 h-6 text-accent-teal mb-1" viewBox="0 0 24 24" fill="currentColor">
+  <div v-click class="pdf-card-white card-stack">
+    <svg class="svg-icon text-accent-teal" viewBox="0 0 24 24" fill="currentColor">
       <path d="M16 7V3h-2v4h-4V3H8v4H6v5.5C6 15.43 8.15 17.85 11 18.38V21h2v-2.62c2.85-.53 5-2.95 5-5.88V7h-2z"/>
     </svg>
-    <h3 class="!m-0">Late Tool Binding</h3>
-    <p class="!m-0 !text-[0.82rem]">Strings resolve to Python callables.</p>
+    <h3>Late Tool Binding</h3>
+    <p>Strings resolve to Python callables.</p>
   </div>
-  <div v-click class="pdf-card-white flex flex-col gap-2">
-    <svg class="w-6 h-6 text-accent-blue mb-1" viewBox="0 0 24 24" fill="currentColor">
+  <div v-click class="pdf-card-white card-stack">
+    <svg class="svg-icon text-accent-blue" viewBox="0 0 24 24" fill="currentColor">
       <path d="M9.5 2A3.5 3.5 0 0 0 6 5.5c0 .38.06.74.17 1.08A3.5 3.5 0 0 0 4 9.75c0 1.24.64 2.33 1.61 2.95A3.49 3.49 0 0 0 5 14.75c0 1.66 1.15 3.05 2.7 3.41A3.5 3.5 0 0 0 11 21h.5V2.25A3.49 3.49 0 0 0 9.5 2zm5 0c-.72 0-1.4.22-1.96.6V21H13a3.5 3.5 0 0 0 3.3-2.84 3.5 3.5 0 0 0 2.7-3.41c0-.76-.24-1.46-.61-2.05A3.49 3.49 0 0 0 20 9.75c0-1.43-.86-2.66-2.17-3.17.11-.34.17-.7.17-1.08A3.5 3.5 0 0 0 14.5 2z"/>
     </svg>
-    <h3 class="!m-0">LLM Coordinator</h3>
-    <p class="!m-0 !text-[0.82rem]">Context-aware reasoning replaces static routers.</p>
+    <h3>LLM Coordinator</h3>
+    <p>Context-aware reasoning replaces static routers.</p>
   </div>
-  <div v-click class="pdf-card-white flex flex-col gap-2">
-    <svg class="w-6 h-6 text-accent-teal mb-1" viewBox="0 0 24 24" fill="currentColor">
+  <div v-click class="pdf-card-white card-stack">
+    <svg class="svg-icon text-accent-teal" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 3C7.58 3 4 4.79 4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7c0-2.21-3.58-4-8-4zm0 2c3.87 0 6 1.5 6 2s-2.13 2-6 2-6-1.5-6-2 2.13-2 6-2zm0 14c-3.87 0-6-1.5-6-2v-2.23c1.61.78 3.72 1.23 6 1.23s4.39-.45 6-1.23V17c0 .5-2.13 2-6 2zm0-5c-3.87 0-6-1.5-6-2V9.77c1.61.78 3.72 1.23 6 1.23s4.39-.45 6-1.23V12c0 .5-2.13 2-6 2z"/>
     </svg>
-    <h3 class="!m-0">Default Persistence</h3>
-    <p class="!m-0 !text-[0.82rem]">Spawned specialists write back automatically.</p>
+    <h3>Default Persistence</h3>
+    <p>Spawned specialists write back automatically.</p>
   </div>
 </div>
 
@@ -118,19 +118,19 @@ These four principles keep the codebase small, declarative, testable, and self-e
 
 # Three-Layer Swarm Architecture
 
-<div class="grid grid-cols-[0.9fr_1.15fr] gap-8 items-center mt-2">
-  <div class="flex flex-col gap-5">
+<div class="grid-topology">
+  <div class="topology-list">
     <div v-click>
-      <h3 class="!text-[1rem] !mb-1 text-accent-blue">1. Configuration Layer</h3>
-      <p class="!m-0 !text-[0.85rem]"><code>swarm_config.yaml</code> and <code>mcp.json</code> define models, agents, and external tools.</p>
+      <h3 class="text-accent-blue">1. Configuration Layer</h3>
+      <p><code>swarm_config.yaml</code> and <code>mcp.json</code> define models, agents, and external tools.</p>
     </div>
     <div v-click>
-      <h3 class="!text-[1rem] !mb-1 text-accent-teal">2. SwarmRegistry Engine</h3>
-      <p class="!m-0 !text-[0.85rem]">Wraps agents in <code>FallbackModel</code>, loads skills/MCP, and wires <code>sub_agents</code>.</p>
+      <h3 class="text-accent-teal">2. SwarmRegistry Engine</h3>
+      <p>Wraps agents in <code>FallbackModel</code>, loads skills/MCP, and wires <code>sub_agents</code>.</p>
     </div>
     <div v-click>
-      <h3 class="!text-[1rem] !mb-1 text-accent-blue">3. Shared Tool Catalog</h3>
-      <p class="!m-0 !text-[0.85rem]">Spawning, model switching, search, artifacts, Slidev, and multi-media.</p>
+      <h3 class="text-accent-blue">3. Shared Tool Catalog</h3>
+      <p>Spawning, model switching, search, artifacts, Slidev, and multi-media.</p>
     </div>
   </div>
   <div class="visual-frame">
@@ -161,7 +161,7 @@ Three clean layers separate declarative YAML configuration, the SwarmRegistry ru
 
 # Configuration Schema: swarm_config.yaml
 
-<div class="grid grid-cols-[1.05fr_1fr] gap-8 items-center mt-4">
+<div class="grid-split">
   <div>
 
 ```yaml
@@ -207,52 +207,52 @@ One YAML file serves as the single source of truth for both pre-configured and r
 
 # 22 Pre-Configured Specialist Agents
 
-<div class="grid grid-cols-3 gap-3 mt-2">
-  <div class="pdf-card !p-3.5">
-    <div class="kicker !mb-2">Orchestration &amp; Research</div>
-    <div class="flex flex-wrap gap-1.5">
+<div class="grid-workforce">
+  <div class="pdf-card pdf-card-compact">
+    <div class="kicker">Orchestration &amp; Research</div>
+    <div class="pill-wrap">
       <span class="roster-pill roster-pill-primary">coordinator ★</span>
       <span class="roster-pill">generalist</span>
       <span class="roster-pill">researcher</span>
     </div>
   </div>
-  <div class="pdf-card !p-3.5">
-    <div class="kicker kicker-teal !mb-2">Engineering &amp; Ops</div>
-    <div class="flex flex-wrap gap-1.5">
+  <div class="pdf-card pdf-card-compact">
+    <div class="kicker kicker-teal">Engineering &amp; Ops</div>
+    <div class="pill-wrap">
       <span class="roster-pill">code_reviewer</span>
       <span class="roster-pill">security_auditor</span>
       <span class="roster-pill">docker_engineer</span>
       <span class="roster-pill">linux_admin</span>
     </div>
   </div>
-  <div class="pdf-card !p-3.5">
-    <div class="kicker !mb-2">Children's Content</div>
-    <div class="flex flex-wrap gap-1.5">
+  <div class="pdf-card pdf-card-compact">
+    <div class="kicker">Children's Content</div>
+    <div class="pill-wrap">
       <span class="roster-pill">story_writer</span>
       <span class="roster-pill">childrens_editor</span>
     </div>
   </div>
-  <div class="pdf-card !p-3.5">
-    <div class="kicker !mb-2">Business Ops</div>
-    <div class="flex flex-wrap gap-1.5">
+  <div class="pdf-card pdf-card-compact">
+    <div class="kicker">Business Ops</div>
+    <div class="pill-wrap">
       <span class="roster-pill">cmo_growth_hacker</span>
       <span class="roster-pill">cfo_operations</span>
       <span class="roster-pill">customer_success</span>
       <span class="roster-pill">legal_advisor</span>
     </div>
   </div>
-  <div class="pdf-card !p-3.5">
-    <div class="kicker kicker-teal !mb-2">Creative &amp; Decks</div>
-    <div class="flex flex-wrap gap-1.5">
+  <div class="pdf-card pdf-card-compact">
+    <div class="kicker kicker-teal">Creative &amp; Decks</div>
+    <div class="pill-wrap">
       <span class="roster-pill">book_cover_designer</span>
       <span class="roster-pill">video_scriptwriter</span>
       <span class="roster-pill">video_editor</span>
       <span class="roster-pill">slide_designer</span>
     </div>
   </div>
-  <div class="pdf-card-blue !p-3.5">
-    <div class="kicker kicker-teal !mb-2">Multi-Media Generation</div>
-    <div class="flex flex-wrap gap-1.5">
+  <div class="pdf-card-blue pdf-card-compact">
+    <div class="kicker kicker-teal">Multi-Media Generation</div>
+    <div class="pill-wrap">
       <span class="roster-pill">media_producer</span>
       <span class="roster-pill">image_generator</span>
       <span class="roster-pill">video_generator</span>
@@ -272,31 +272,31 @@ Out of the box, 22 specialists cover orchestration, research, engineering, busin
 
 # Dynamic Spawning Lifecycle
 
-<div class="grid grid-cols-5 gap-3 items-stretch mt-7">
-  <div v-click class="pdf-card !p-3.5 flex flex-col">
+<div class="grid-5">
+  <div v-click class="pdf-card pdf-card-compact card-col">
     <div class="step-num">01</div>
-    <h3 class="!text-[0.9rem]">Gap Detected</h3>
-    <p class="!m-0 !text-[0.78rem] break-words">Coordinator invokes <code>spawn_agent</code>.</p>
+    <h3>Gap Detected</h3>
+    <p>Coordinator invokes <code>spawn_agent</code>.</p>
   </div>
-  <div v-click class="pdf-card !p-3.5 flex flex-col">
+  <div v-click class="pdf-card pdf-card-compact card-col">
     <div class="step-num">02</div>
-    <h3 class="!text-[0.9rem]">Auto-Equip</h3>
-    <p class="!m-0 !text-[0.78rem]">Default artifact tools attach automatically.</p>
+    <h3>Auto-Equip</h3>
+    <p>Default artifact tools attach automatically.</p>
   </div>
-  <div v-click class="pdf-card !p-3.5 flex flex-col">
+  <div v-click class="pdf-card pdf-card-compact card-col">
     <div class="step-num">03</div>
-    <h3 class="!text-[0.9rem]">Live Wiring</h3>
-    <p class="!m-0 !text-[0.78rem] break-words">Agent joins <code>root.sub_agents</code>.</p>
+    <h3>Live Wiring</h3>
+    <p>Agent joins <code>root.sub_agents</code>.</p>
   </div>
-  <div v-click class="pdf-card !p-3.5 flex flex-col">
+  <div v-click class="pdf-card pdf-card-compact card-col">
     <div class="step-num step-num-teal">04</div>
-    <h3 class="!text-[0.9rem]">YAML Write</h3>
-    <p class="!m-0 !text-[0.78rem]">Idempotent deduplication guards disk save.</p>
+    <h3>YAML Write</h3>
+    <p>Idempotent deduplication guards disk save.</p>
   </div>
-  <div v-click class="pdf-card-blue !p-3.5 flex flex-col">
+  <div v-click class="pdf-card-blue pdf-card-compact card-col">
     <div class="step-num">05</div>
-    <h3 class="!text-[0.9rem]">Execution</h3>
-    <p class="!m-0 !text-[0.78rem]">Specialist immediately handles delegated work.</p>
+    <h3>Execution</h3>
+    <p>Specialist immediately handles delegated work.</p>
   </div>
 </div>
 
@@ -310,32 +310,32 @@ Every spawned agent automatically receives artifact tools and DEFAULT_ARTIFACT_I
 
 # Closure Factories, Real-Time Tools &amp; MCP
 
-<div class="flex flex-col gap-3.5 mt-5">
-  <div v-click class="pdf-card-white flex items-center gap-5 !py-3.5 !px-5">
-    <svg class="w-7 h-7 text-accent-blue shrink-0" viewBox="0 0 24 24" fill="currentColor">
+<div class="stack-list">
+  <div v-click class="pdf-card-white feature-row">
+    <svg class="svg-icon-lg text-accent-blue" viewBox="0 0 24 24" fill="currentColor">
       <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
     </svg>
     <div>
-      <h3 class="!m-0 !mb-0.5">Registry-Bound Tool Factory</h3>
-      <p class="!m-0 !text-[0.84rem]"><code>create_swarm_tools(registry)</code> injects dependencies cleanly without global state.</p>
+      <h3>Registry-Bound Tool Factory</h3>
+      <p><code>create_swarm_tools(registry)</code> injects dependencies cleanly without global state.</p>
     </div>
   </div>
-  <div v-click class="pdf-card-white flex items-center gap-5 !py-3.5 !px-5">
-    <svg class="w-7 h-7 text-accent-teal shrink-0" viewBox="0 0 24 24" fill="currentColor">
+  <div v-click class="pdf-card-white feature-row">
+    <svg class="svg-icon-lg text-accent-teal" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
     </svg>
     <div>
-      <h3 class="!m-0 !mb-0.5">Live Environment, Slidev &amp; Media</h3>
-      <p class="!m-0 !text-[0.84rem]"><code>serper_search</code>, weather/datetime, Slidev live server &amp; PDF export, and Imagen/Veo/TTS/Lyria media generators.</p>
+      <h3>Live Environment, Slidev &amp; Media</h3>
+      <p><code>serper_search</code>, weather/datetime, Slidev live server &amp; PDF export, and Imagen/Veo/TTS/Lyria media generators.</p>
     </div>
   </div>
-  <div v-click class="pdf-card-white flex items-center gap-5 !py-3.5 !px-5">
-    <svg class="w-7 h-7 text-accent-blue shrink-0" viewBox="0 0 24 24" fill="currentColor">
+  <div v-click class="pdf-card-white feature-row">
+    <svg class="svg-icon-lg text-accent-blue" viewBox="0 0 24 24" fill="currentColor">
       <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
     </svg>
     <div>
-      <h3 class="!m-0 !mb-0.5">Native Skills &amp; Model Context Protocol (MCP)</h3>
-      <p class="!m-0 !text-[0.84rem]">Progressive <code>SkillToolset</code> (<code>SKILL.md</code>) and <code>McpToolset</code> (<code>swarm/config/mcp.json</code> for stdio, SSE &amp; HTTP servers).</p>
+      <h3>Native Skills &amp; Model Context Protocol (MCP)</h3>
+      <p>Progressive <code>SkillToolset</code> (<code>SKILL.md</code>) and <code>McpToolset</code> (<code>swarm/config/mcp.json</code> for stdio, SSE &amp; HTTP servers).</p>
     </div>
   </div>
 </div>
@@ -350,41 +350,41 @@ Modular tools under swarm/tools/ avoid globals via closure factories and return 
 
 # 3-Tier Failover &amp; Runtime Model Switching
 
-<div class="grid grid-cols-3 gap-5 mt-8">
-  <div v-click class="pdf-card flex flex-col justify-between">
+<div class="grid-3">
+  <div v-click class="pdf-card card-between">
     <div>
       <div class="step-num">Tier 1</div>
-      <h3 class="!text-[1rem] !mb-2 text-accent-blue">In-Flight Fallback</h3>
-      <p class="!m-0 !text-[0.84rem]">
+      <h3 class="text-accent-blue">In-Flight Fallback</h3>
+      <p>
         ADK <code>FallbackModel</code> intercepts retriable HTTP errors (429, 500, 502, 503, 504) and transparently switches models mid-turn.
       </p>
     </div>
-    <div class="mt-4 pt-3 border-t border-slate-200">
-      <span class="text-[0.75rem] font-mono text-slate-500">Zero turn loss · Seamless</span>
+    <div class="card-footer">
+      <span class="card-note">Zero turn loss · Seamless</span>
     </div>
   </div>
-  <div v-click class="pdf-card flex flex-col justify-between">
+  <div v-click class="pdf-card card-between">
     <div>
       <div class="step-num step-num-teal">Tier 2</div>
-      <h3 class="!text-[1rem] !mb-2 text-accent-teal">Delegation Recovery</h3>
-      <p class="!m-0 !text-[0.84rem]">
+      <h3 class="text-accent-teal">Delegation Recovery</h3>
+      <p>
         <code>delegate_to_agent</code> traps runtime model invocation failures, automatically retrying the delegated task on <code>swarm.default_model</code>.
       </p>
     </div>
-    <div class="mt-4 pt-3 border-t border-slate-200">
-      <span class="text-[0.75rem] font-mono text-slate-500">Autonomous self-healing</span>
+    <div class="card-footer">
+      <span class="card-note">Autonomous self-healing</span>
     </div>
   </div>
-  <div v-click class="pdf-card-blue flex flex-col justify-between">
+  <div v-click class="pdf-card-blue card-between">
     <div>
       <div class="step-num">Tier 3</div>
-      <h3 class="!text-[1rem] !mb-2 text-accent-blue">Live Model Switching</h3>
-      <p class="!m-0 !text-[0.84rem]">
+      <h3 class="text-accent-blue">Live Model Switching</h3>
+      <p>
         <code>set_agent_model</code> allows coordinator or operators to reassign an agent's LLM model on the fly, with auto-persistence to YAML.
       </p>
     </div>
-    <div class="mt-4 pt-3 border-t border-slate-200">
-      <span class="text-[0.75rem] font-mono text-slate-500">Instant mutation + YAML save</span>
+    <div class="card-footer">
+      <span class="card-note">Instant mutation + YAML save</span>
     </div>
   </div>
 </div>
@@ -399,22 +399,22 @@ Three tiers of resilience guarantee reliability: transparent FallbackModel for A
 
 # Delegation Modes &amp; Session Artifacts
 
-<div class="grid grid-cols-3 gap-5 mt-8">
+<div class="grid-3">
   <div v-click class="pdf-card">
-    <h3 class="!text-[1rem] !mb-2 text-accent-blue">Programmatic Dispatch</h3>
-    <p class="!m-0 !text-[0.84rem]">
+    <h3 class="text-accent-blue">Programmatic Dispatch</h3>
+    <p>
       <code>delegate_to_agent</code> runs isolated <code>InMemoryRunner</code> sessions with self-healing fallback and inherits parent <code>artifact_service</code>.
     </p>
   </div>
   <div v-click class="pdf-card">
-    <h3 class="!text-[1rem] !mb-2 text-accent-teal">Native ADK Transfer</h3>
-    <p class="!m-0 !text-[0.84rem]">
+    <h3 class="text-accent-teal">Native ADK Transfer</h3>
+    <p>
       Direct sub-agent handoff for pass-through user dialogue with automatic parent return.
     </p>
   </div>
   <div v-click class="pdf-card">
-    <h3 class="!text-[1rem] !mb-2 text-accent-blue">Versioned Artifacts</h3>
-    <p class="!m-0 !text-[0.84rem]">
+    <h3 class="text-accent-blue">Versioned Artifacts</h3>
+    <p>
       Auto-incrementing file revisions and <code>artifact_delta</code> propagation across specialist turns.
     </p>
   </div>
@@ -430,7 +430,7 @@ Delegated workers inherit app_name, user_id, session_id, and artifact_service fr
 
 # Universal Docker &amp; FastAPI Stack
 
-<div class="grid grid-cols-[1.05fr_1fr] gap-8 items-center mt-3">
+<div class="grid-split grid-split-tight">
   <div>
 
 ```bash
@@ -445,18 +445,18 @@ docker compose --profile full up -d
 ```
 
   </div>
-  <div class="flex flex-col gap-2.5">
-    <div v-click class="pdf-card !py-2.5 !px-4">
-      <h3 class="!text-[0.88rem] !mb-0.5 text-accent-blue">Core · adk-swarm</h3>
-      <p class="!m-0 !text-[0.78rem]">Multi-stage Python 3.13 + <code>uv</code>, SQLite sessions &amp; memory, bind-mounted config.</p>
+  <div class="stack-compact">
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue">Core · adk-swarm</h3>
+      <p>Multi-stage Python 3.13 + <code>uv</code>, SQLite sessions &amp; memory, bind-mounted config.</p>
     </div>
-    <div v-click class="pdf-card !py-2.5 !px-4">
-      <h3 class="!text-[0.88rem] !mb-0.5 text-accent-teal">postgres · PostgreSQL 17</h3>
-      <p class="!m-0 !text-[0.78rem]">Production ADK <code>DatabaseSessionService</code> via <code>postgresql+asyncpg://</code>.</p>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-teal">postgres · PostgreSQL 17</h3>
+      <p>Production ADK <code>DatabaseSessionService</code> via <code>postgresql+asyncpg://</code>.</p>
     </div>
-    <div v-click class="pdf-card !py-2.5 !px-4">
-      <h3 class="!text-[0.88rem] !mb-0.5 text-accent-blue">proxy &amp; observability</h3>
-      <p class="!m-0 !text-[0.78rem]">Caddy 2 HTTPS + SSE streaming, and Jaeger 2 native OTLP traces.</p>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue">proxy &amp; observability</h3>
+      <p>Caddy 2 HTTPS + SSE streaming, and Jaeger 2 native OTLP traces.</p>
     </div>
   </div>
 </div>
@@ -471,7 +471,7 @@ The same container runs locally with zero configuration or scales up with Postgr
 
 # ADK Surfaces &amp; Automated Testing
 
-<div class="mt-4">
+<div class="table-wrap">
 
 | Command | Runtime Surface | Primary Purpose |
 | --- | --- | --- |
