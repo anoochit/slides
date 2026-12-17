@@ -527,7 +527,6 @@ for card in engine.decisions(&me).await? {
 
   </div>
   <div class="stack-compact">
-    <div>
 
 ```rust
 // 4. Answer at the version seen
@@ -542,15 +541,14 @@ let out = engine.execute(&me, Command::Decide {
 }).await?;
 ```
 
-    </div>
-    <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-blue">Same card, any window</h3>
-      <p>The Telegram doorbell, the terminal or the phone answers the same decision — the version seen, the rules of §7.2, and <code>SURFACE_AUDIT_ANSWER</code> written before it takes effect.</p>
-    </div>
-    <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-teal">A running turn takes Send</h3>
-      <p><code>Command::Send</code> reaches a running turn as a steer; <code>Queue</code> waits for the session to be free. Oldest first, exactly once.</p>
-    </div>
+  <div v-click class="pdf-card pdf-card-tight">
+    <h3 class="text-accent-blue">Same card, any window</h3>
+    <p>The Telegram doorbell, the terminal or the phone answers the same decision — the version seen, the rules of §7.2, and <code>SURFACE_AUDIT_ANSWER</code> written before it takes effect.</p>
+  </div>
+  <div v-click class="pdf-card pdf-card-tight">
+    <h3 class="text-accent-teal">A running turn takes Send</h3>
+    <p><code>Command::Send</code> reaches a running turn as a steer; <code>Queue</code> waits for the session to be free. Oldest first, exactly once.</p>
+  </div>
   </div>
 </div>
 
@@ -565,7 +563,7 @@ class: dark-bookend bookend-left
 
 <div class="bookend-eyebrow">Beta since 3.0.0 &nbsp;•&nbsp; docs.rs/adk-surface</div>
 
-# Decide Once.<br />Show It Everywhere.
+# Decide Once.<br />Show It Everywhere
 
 <p class="bookend-subtitle">
 Your agent decides once — feed, projection and commands reach every window, rules enforced by the engine, every answer in the audit.
