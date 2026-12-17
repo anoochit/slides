@@ -19,18 +19,18 @@ layout: cover
 class: dark-bookend bookend-left
 ---
 
-<div class="bookend-eyebrow">adk-surface 3.0.0 &nbsp;•&nbsp; ADK-Rust Spec 3.3</div>
+<div class="bookend-eyebrow">adk-surface 3.0.0 &nbsp;•&nbsp; Beta &nbsp;•&nbsp; Apache-2.0</div>
 
 # Agent Surfaces<br />for ADK-Rust
 
 <p class="bookend-subtitle">
-Wire your kernel once — the web home, the terminal, chat, the phone and voice all show the same decision, in the same words, with the same audit.
+One engine under every window a person opens onto their agents — the web home, the terminal, chat, the phone, the desktop tray, voice. Nothing lives in a surface.
 </p>
 
 <div class="bookend-bar"></div>
 
 <!--
-For anyone building an agent on ADK-Rust: you decide once, from anywhere, and every window a person opens onto your agent shows who made it.
+adk-surface, spec 3.3. A decision is made once, from anywhere, and every other window shows who made it.
 -->
 
 ---
@@ -56,13 +56,13 @@ For anyone building an agent on ADK-Rust: you decide once, from anywhere, and ev
   <div v-click class="pdf-card-blue card-stack-center">
     <h2 class="card-title text-accent-blue">One Engine, Every Window</h2>
     <p>
-      <strong>Decide once:</strong> A decision is made once, from any surface, audited with its caller.
+      <strong>Decide once:</strong> One decision, from any surface — every other window shows who made it.
     </p>
     <p>
-      <strong>Same projection:</strong> Every surface draws the same cards, rows, status and briefing.
+      <strong>Same projection:</strong> Cards, threads, rows, status and briefing — the plain words of §8.
     </p>
     <p>
-      <strong>Rules in the engine:</strong> What a surface may decide is enforced, not rendered.
+      <strong>Rules in the engine:</strong> What each surface may decide (§7.2), enforced — not rendered.
     </p>
   </div>
 </div>
@@ -73,49 +73,46 @@ Every window you would otherwise hand-roll — renderer logic, ordering, wording
 
 ---
 
-<div class="kicker">02 / What You Wire</div>
+<div class="kicker">02 / What It Is</div>
 
-# Your Engine Hands Every Window Three Things
+# Four Parts Under Every Window
 
 <div class="table-wrap">
 
-| Part | What | Where |
+| Part | What it does | Where |
 | --- | --- | --- |
-| **Feed** | A session's events numbered by position in the session store — snapshot then live tail, resumable after the last `seq` seen | `SurfaceEngine::feed`, `SurfaceEngine::thread` |
-| **Projection** | Decision cards, thread items, agent rows, the status line and the "While you were away" briefing, in the words of spec §8 | `model`, `words` |
-| **Commands** | Decide at the version seen, send, queue, stop all, resume all, change the mode — each with its caller's `Subject` and `Origin`, audited | `SurfaceEngine::execute`, `Command` |
+| **Feed** | A session's events, numbered by their place in the store: a snapshot, then a live tail. Reconnect after the last `seq` — nothing is skipped or repeated. | `SurfaceEngine::feed`, `SurfaceEngine::thread` |
+| **Projection** | Decision cards, thread items, agent rows, the status line and the "While you were away" briefing — in the plain words of §8. | `model`, `words` |
+| **Commands** | Decide, send, steer, queue, stop all, resume all, change the mode. Every command carries who sent it and how — written to the audit log. | `SurfaceEngine::execute`, `Command` |
+| **Rules** | What each surface may decide (§7.2), and the rules on every surface (§7.4) — enforced by the engine, not the renderer. | `rules` |
 
 </div>
 
 <div v-click class="pdf-card-blue" style="margin-top: 1rem;">
   <p style="margin: 0;">
-    <strong>Always compiled.</strong> What each surface may decide (§7.2) and the rules on every surface (§7.4) are enforced by the engine in <code>rules</code>, not left to renderers.
+    <code>default = []</code> — the engine itself always compiles. <code>adk-cli</code> adds <code>web</code> by default, so the <code>adk-rust</code> binary serves the home out of the box.
   </p>
 </div>
 
 <!--
-SurfaceEngine is always compiled — it is not behind a feature flag. Feed, Projection, Commands: the same three things for every surface, per spec 3.3 section 6.
+Four parts: feed, projection, commands — and rules, enforced by the engine rather than left to renderers. No default features: the engine itself always compiles.
 -->
 
 ---
 
-<div class="kicker kicker-teal">03 / System Topology</div>
+<div class="kicker kicker-teal">03 / Sources</div>
 
-# The Source Seam
+# Two Sources, One Engine
 
 <div class="grid-topology">
   <div class="topology-list">
     <div v-click>
-      <h3 class="text-accent-blue">1. Source Trait</h3>
-      <p>What your agent plugs into — the seam between the engine and what it shows: session store, approval service, kernel, harness or runner (spec 3.3 §6).</p>
+      <h3 class="text-accent-blue">LocalSource</h3>
+      <p>Your agents run in this process. Bring the session store, the approval service, and an in-process <code>Kernel</code>, <code>Harness</code> or <code>Runner</code>.</p>
     </div>
     <div v-click>
-      <h3 class="text-accent-teal">2. LocalSource</h3>
-      <p>Surfaces in the same process as the agents: session store, approval service, and whichever of an in-process <code>Kernel</code>, <code>Harness</code> or <code>Runner</code> runs the turns.</p>
-    </div>
-    <div v-click>
-      <h3 class="text-accent-blue">3. ControlSource</h3>
-      <p>A terminal or a home attached to a kernel elsewhere — over its socket, named pipe or HTTP (spec 3.2 §7.11).</p>
+      <h3 class="text-accent-teal">ControlSource</h3>
+      <p>The kernel lives elsewhere — another process or machine. Reached through <code>ControlClient</code> over HTTP or a Unix socket; the engine's records land on the kernel's signed log.</p>
     </div>
   </div>
   <div class="visual-frame">
@@ -124,22 +121,20 @@ SurfaceEngine is always compiled — it is not behind a feature flag. Feed, Proj
 %%{init: {'theme': 'base', 'themeVariables': { 'background': 'transparent', 'primaryColor': '#eff6ff', 'primaryTextColor': '#0f172a', 'primaryBorderColor': '#2563eb', 'lineColor': '#64748b', 'secondaryColor': '#f0fdfa', 'tertiaryColor': '#ffffff', 'edgeLabelBackground': '#f8fafc', 'fontFamily': 'Inter, sans-serif' }}}%%
 flowchart TB
     subgraph src ["Source (the seam)"]
-        LS["LocalSource<br/>kernel / harness / runner"]
-        CS["ControlSource<br/>socket · pipe · HTTP"]
+        LS["LocalSource<br/>session store · approvals<br/>kernel / harness / runner"]
+        CS["ControlSource<br/>ControlClient over<br/>HTTP · Unix socket"]
     end
-    SE["SurfaceEngine<br/>feed · projection · commands"]
+    SE["SurfaceEngine<br/>feed · projection · commands · rules"]
     LS --> SE
     CS --> SE
-    SE --> Rules["rules<br/>§7.2 · §7.4"]
     SE --> SURF["web · tui · channels<br/>mobile · voice · workflow · genui"]
-    Rules --> SURF
 ```
 
   </div>
 </div>
 
 <!--
-Two sources, one engine. LocalSource for in-process agents, ControlSource when the kernel lives elsewhere. Both feed the same SurfaceEngine, which enforces the rules before anything reaches a renderer.
+LocalSource for agents in your process; ControlSource when the kernel lives elsewhere — its records still land on the kernel's signed log. Both feed the same engine.
 -->
 
 ---
@@ -151,29 +146,23 @@ Two sources, one engine. LocalSource for in-process agents, ControlSource when t
 <div class="grid-3">
   <div v-click class="pdf-card card-col">
     <div class="step-num">01</div>
-    <h3 class="text-accent-blue">Numbered Events</h3>
-    <p>A session's events are numbered by their position in the session store — ordering comes from the store, not the renderer.</p>
+    <h3 class="text-accent-blue">Never Skips, Never Repeats</h3>
+    <p>Events are numbered by position. Resume after the last <code>seq</code> and you pick up exactly where you left off. The web feed is SSE, resumable with <code>Last-Event-ID</code>.</p>
   </div>
   <div v-click class="pdf-card card-col">
     <div class="step-num step-num-teal">02</div>
-    <h3 class="text-accent-teal">Resumable</h3>
-    <p>Each frame resumes after the last <code>seq</code> seen. A reconnect or a second window picks up exactly where it left off.</p>
+    <h3 class="text-accent-teal">Queued, Oldest First</h3>
+    <p>Typed while a decision is open or a turn runs? It waits as the next message — never an answer — and goes once the session is free (S-I4).</p>
   </div>
   <div v-click class="pdf-card-blue card-col">
     <div class="step-num">03</div>
-    <h3 class="text-accent-blue">Poll Fallback</h3>
-    <p><code>DEFAULT_POLL_INTERVAL</code> sets how often the feed reads the session store when the source has nothing faster.</p>
+    <h3 class="text-accent-blue">Steer the Running Turn</h3>
+    <p>A message behind a running turn is offered to it. The agent takes it at its next step — or the turn ends first and hands it back. Once, either way.</p>
   </div>
 </div>
 
-<div v-click class="pdf-card" style="margin-top: 1.5rem;">
-  <p style="margin: 0;">
-    <strong><code>FeedFrame</code></strong> carries one frame of a session's feed: the snapshot, then the live tail. A turn that ended in an error arrives as a <code>TurnFailure</code>, shown where the agent's reply would have been.
-  </p>
-</div>
-
 <!--
-The feed is a numbered, resumable stream: snapshot first, live tail after. Turn failures render in the thread as the reply would have, so a broken turn is visible, not silent.
+The feed is numbered and resumable. Typing while a decision is open queues a message, never an answer; a running turn can be steered and hands the message back if it ends first — exactly once.
 -->
 
 ---
@@ -185,30 +174,30 @@ The feed is a numbered, resumable stream: snapshot first, live tail after. Turn 
 <div class="grid-4">
   <div v-click class="pdf-card-white card-stack">
     <h3 class="text-accent-blue">Decision Cards</h3>
-    <p><code>DecisionCard</code>, <code>CardDetail</code>, <code>CardHint</code> — the definition on the decision, every field from the kernel's inbox entry, never from the model.</p>
+    <p>Every field comes from the kernel's inbox entry — never from the model. Card hints add wording, mark money, or take <strong>Always allow</strong> away. They never change the risk.</p>
   </div>
   <div v-click class="pdf-card-white card-stack">
     <h3 class="text-accent-teal">Thread Items</h3>
-    <p><code>ThreadItem</code>, <code>FeedEntry</code>, <code>Speaker</code>, <code>ModeView</code> — the conversation as it is numbered by the store.</p>
+    <p>The conversation as the store numbers it — plus anything queued, waiting its turn.</p>
   </div>
   <div v-click class="pdf-card-white card-stack">
     <h3 class="text-accent-blue">Agent Rows</h3>
-    <p><code>AgentRow</code>, <code>AgentStatus</code>, <code>AgentLife</code>, <code>Avatar</code> — the roster, projected from <code>AgentState</code>.</p>
+    <p>The roster. What a host grants every agent shows under "On this home it can also:".</p>
   </div>
   <div v-click class="pdf-card-white card-stack">
     <h3 class="text-accent-teal">Status &amp; Briefing</h3>
-    <p><code>StatusLine</code>, <code>Briefing</code>, <code>BriefingLine</code>, <code>SpendView</code> — including the "While you were away" briefing.</p>
+    <p>Mode word, spend against the daily limit, and "While you were away".</p>
   </div>
 </div>
 
 <div v-click class="pdf-card-blue" style="margin-top: 1.5rem;">
   <p style="margin: 0;">
-    <strong><code>model</code> draws, <code>words</code> says.</strong> <code>words</code> holds the words every surface shows (spec 3.3 §8) — the same sentence in the browser, the terminal and the phone.
+    <strong><code>model</code> draws, <code>words</code> says.</strong> One wording from spec §8 — the same sentence in the browser, the terminal and the phone.
   </p>
 </div>
 
 <!--
-Projection is split in two: model holds the types every surface draws from, words holds the exact phrasing from spec section 8. One wording, every surface.
+Projection splits in two: model holds the types every surface draws from, words holds the exact phrasing. Card hints and host grants extend the picture — never the rules.
 -->
 
 ---
@@ -221,68 +210,174 @@ Projection is split in two: model holds the types every surface draws from, word
   <div>
 
 ```rust
-let me = Caller::human("ana", SurfaceKind::Phone, Origin::Touch);
+let me = Caller::human(
+    "ana",
+    SurfaceKind::Chat,
+    Origin::Chat { channel: "Telegram".into() },
+);
 
-// Decide at the version seen, send, queue,
-// stop all, resume all, change the mode —
-// each with its caller's subject and Origin.
-let outcome = engine.execute(&me, command).await?;
+// Decide at the version seen, send, steer,
+// queue, stop all, resume all, set mode —
+// each written to the audit log.
+let out = engine.execute(&me, command).await?;
 ```
 
   </div>
   <div class="stack-compact">
     <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-blue">Caller + Origin</h3>
-      <p>Every command runs as an authenticated <code>Caller</code>; its subject, surface and <code>Origin</code> reach the audit record, so "What your agents did" can say "from Telegram".</p>
+      <h3 class="text-accent-blue">Answered Once, Shown Everywhere</h3>
+      <p>"Decided — You said yes in Telegram at 07:31." A second answer hits <code>approval.version_conflict</code> and is never retried (S-I2).</p>
     </div>
     <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-teal">Audit Actions</h3>
-      <p><code>SURFACE_AUDIT_SEND</code>, <code>STOP_ALL</code>, <code>RESUME_ALL</code>, <code>SET_MODE</code>, <code>STEER</code>, <code>STOP_TURN</code> — written before the action takes effect.</p>
+      <h3 class="text-accent-teal">Who and How</h3>
+      <p>Each command carries the caller's subject and how the input was given — so the audit can say "from Telegram".</p>
     </div>
     <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-blue">Answers &amp; Rules</h3>
-      <p><code>AnswerLog</code> records how each answer was given; <code>rules</code> enforces what each surface may decide (§7.2) and the rules on every surface (§7.4).</p>
+      <h3 class="text-accent-blue">Stop All, Resume All</h3>
+      <p>Stop all works from every surface; Resume all only from the home or a paired terminal (S-I10). No agent answers a decision (§7.4).</p>
     </div>
   </div>
 </div>
 
 <!--
-Nothing is decided by a renderer. Commands go through execute with an authenticated caller, the audit action is written before the action takes effect, and the rules module decides what that surface is allowed to do at all.
+Decide at the version the surface saw — a conflict renders as already decided, never a double answer. Every command is audited with its subject and origin.
 -->
 
 ---
 
-<div class="kicker kicker-teal">07 / Surfaces</div>
+<div class="kicker kicker-teal">07 / Decision Rules</div>
 
-# Where Your Agent Shows Up (Beta)
+# What Each Surface May Decide (§7.2)
+
+<div class="table-wrap">
+
+| Surface | Allow once | Always allow | Edit | Deny | High risk |
+| --- | --- | --- | --- | --- | --- |
+| **Web home** | Yes | Yes | Yes | Yes | Yes, after confirming it is you |
+| **Terminal** | Yes | Yes | Yes | Yes | Yes, on a paired local terminal |
+| **Phone** | Yes | Yes | Yes | Yes | Yes, after confirming it is you |
+| **Desktop tray** | Yes | No (opens the home) | No | Yes | No (opens the home) |
+| **Chat** | Yes, low and medium risk | No | No | Yes | No (links to the home) |
+| **Voice** | Yes, low and medium risk, with a cancel window | No | No | Yes | No |
+
+</div>
+
+<div v-click class="pdf-card" style="margin-top: 1rem;">
+  <p style="margin: 0;">
+    A chat card shows the agent, the risk and a short summary — <strong>never the call's arguments</strong> (S-I5). Only a pressed button answers; typed text is a message.
+  </p>
+</div>
+
+<!--
+The matrix is enforced by the engine, not the renderer: chat can only allow once at low and medium risk, the tray hands off to the home, voice gets a cancel window.
+-->
+
+---
+
+<div class="kicker">08 / The Web Home</div>
+
+# One Page, No State a Reload Can't Rebuild
+
+<div class="grid-3">
+  <div v-click class="pdf-card card-col">
+    <div class="step-num">01</div>
+    <h3 class="text-accent-blue">Embedded React App</h3>
+    <p>React + Vite + TypeScript, built into <code>assets/web</code> and embedded by the <code>web</code> feature. <code>adk-rust serve</code> and <code>adk-rust up</code> mount it.</p>
+  </div>
+  <div v-click class="pdf-card card-col">
+    <div class="step-num step-num-teal">02</div>
+    <h3 class="text-accent-teal">Threads, Today, Memory &amp; Rules</h3>
+    <p>Reads and acts only through the HTTP API. Every answer carries the version the card showed; Enter and Esc never decide.</p>
+  </div>
+  <div v-click class="pdf-card-blue card-col">
+    <div class="step-num">03</div>
+    <h3 class="text-accent-blue">Generated Types, Checked in CI</h3>
+    <p>OpenAPI document and TypeScript types are generated from the Rust types — CI fails when they drift. A developer-panel-only mode ships as <code>HomeOptions::inspect_only</code>.</p>
+  </div>
+</div>
+
+<div v-click class="pdf-card" style="margin-top: 1.5rem;">
+  <p style="margin: 0;">
+    <strong>No state a reload can't rebuild.</strong> Today and the morning briefing read "While you were away"; settings, spend and the record each read through a typed seam — and show what exists where the server serves less.
+  </p>
+</div>
+
+<!--
+The home holds no state a reload cannot rebuild. It reads only through the HTTP API — and the generated types keep Rust and TypeScript honest in CI.
+-->
+
+---
+
+<div class="kicker kicker-teal">09 / The Web API</div>
+
+# Routes Under /api/surface
+
+<div class="grid-split">
+  <div>
+
+| Route | Answer |
+| --- | --- |
+| `GET /surface/decisions` | Open decisions as cards; `?session=` for one |
+| `GET /surface/sessions/{id}/thread` | The session's entries |
+| `GET /surface/sessions/{id}/feed` | SSE, resumable with `Last-Event-ID` |
+| `GET /surface/agents`, `/status`, `/briefing` | Roster, status line, "While you were away" |
+| `POST /surface/commands` | A command with its surface and origin |
+| `GET /surface/openapi.json` | The OpenAPI 3.1 document |
+
+  </div>
+  <div class="stack-compact">
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue">Mounted, Not Hand-Rolled</h3>
+      <p><code>add_api_routes(web::router(engine))</code> beside your kernel's own routes, behind your auth middleware — then the page at <code>add_root_routes(web::home())</code>.</p>
+    </div>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-teal">Owner Checked on Every Route</h3>
+      <p>Each route checks the caller against the session owner (S-I8). Evidence images are served only when their bytes match the card's digest.</p>
+    </div>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue">Feature-Gated Endpoints</h3>
+      <p>Phone: push, passkeys, pairing. Genui: forms and MCP apps. Workflow: the Runs tab. Each behind its own flag.</p>
+    </div>
+  </div>
+</div>
+
+<!--
+The API is the seam the home itself uses — decisions, feed, roster, status, briefing, commands. Session ownership is checked on every route.
+-->
+
+---
+
+<div class="kicker">10 / Features</div>
+
+# The Beta Surfaces
 
 <div class="table-wrap">
 
 | Feature | Surface | Notes |
 | --- | --- | --- |
-| `web` | The web home — HTTP API under `/api/surface` + OpenAPI document, page at `/ui/` | Mounted with `ServerBuilder::add_api_routes` / `add_root_routes` |
-| `tui` | The terminal: full screen, inline and JSON lines, decisions answered by key, light and dark | The `adk-rust` binary's `tui` feature |
-| `channels` | Chat: the Telegram adapter over the kernel's channel contract | `channels::TelegramAdapter` |
-| `mobile` | The phone: web home installed, Web Push from the person's own kernel, pairing QR, "Confirm it's you" | Implies `web` |
-| `voice` / `voice-live` | Spoken "allow once" / "deny" with a cancel window; `voice-live` compiles Gemini Live + OpenAI Realtime | View's socket served with `web` |
-| `workflow` | The workflow observer: a graph agent's runs, steps and forks, card hints for governed nodes | Runs tab routes with `web` |
-| `genui` / `genui-apps` | Agent-drawn UI: A2UI v0.9.1, the `forms` 1.0 catalog, validator that keeps approval controls out of drawings; MCP apps framed on their own origin | `genui-apps` implies `genui` + `web` |
+| `web` | The web home: page + HTTP API | `web::router`, `web::home` |
+| `tui` | The terminal: full screen, inline, JSON lines; decisions answered by key | The `adk-rust` binary |
+| `channels` | Chat: the Telegram adapter, by long polling | `channels::TelegramAdapter` |
+| `mobile` | The phone: Web Push, "Confirm it's you" with a passkey | Implies `web` |
+| `voice` | Spoken allow / deny with a cancel window; transcript digest on record, never the recording | `SurfaceEngine::decide_spoken` |
+| `workflow` | The workflow observer: runs, steps, forks | Runs tab with `web` |
+| `genui` / `genui-apps` | Agent-drawn forms that never contain approval controls; MCP apps framed on their own origin | `genui-apps` implies `genui` + `web` |
 
 </div>
 
 <!--
-Beta surfaces: web, tui, Telegram chat, mobile, voice, workflow observer and genui. Each is one cargo feature flag on the same engine — your agent gains a window, not a code path.
+Beta since 3.0.0: web, terminal, Telegram, phone, voice, workflow and genui. Each is one cargo flag on the same engine — your agent gains a window, not a code path.
 -->
 
 ---
 
-<div class="kicker">08 / Surfaces</div>
+<div class="kicker kicker-teal">11 / Experimental</div>
 
-# More Windows for Your Agent (Experimental)
+# More Windows, One Contract
 
 <div class="grid-workforce">
   <div class="pdf-card pdf-card-compact">
-    <div class="kicker kicker-teal">Chat Adapters</div>
+    <div class="kicker kicker-teal">Chat Adapters (imply `channels`)</div>
     <div class="pill-wrap">
       <span class="roster-pill">whatsapp</span>
       <span class="roster-pill">slack</span>
@@ -292,17 +387,17 @@ Beta surfaces: web, tui, Telegram chat, mobile, voice, workflow observer and gen
     </div>
   </div>
   <div class="pdf-card pdf-card-compact">
-    <div class="kicker">Screen &amp; Vision</div>
+    <div class="kicker">Screen &amp; Site</div>
     <div class="pill-wrap">
       <span class="roster-pill">computer-use</span>
-      <span class="roster-pill">vision-camera</span>
-    </div>
-  </div>
-  <div class="pdf-card pdf-card-compact">
-    <div class="kicker kicker-teal">Site &amp; Shared Actions</div>
-    <div class="pill-wrap">
       <span class="roster-pill">website</span>
       <span class="roster-pill">verb-ui</span>
+    </div>
+  </div>
+  <div class="pdf-card-blue pdf-card-compact">
+    <div class="kicker">Desktop Tray — not a feature</div>
+    <div class="pill-wrap">
+      <span class="roster-pill roster-pill-primary">desktop/ · Tauri 2</span>
     </div>
   </div>
 </div>
@@ -310,250 +405,132 @@ Beta surfaces: web, tui, Telegram chat, mobile, voice, workflow observer and gen
 <div class="stack-list">
   <div v-click class="pdf-card-white feature-row">
     <div>
-      <h3 class="text-accent-blue">computer-use — Screen Plans on Decision Cards</h3>
-      <p>A previewed plan of desktop actions parks as one card, decided with one answer through <code>Harness::decide_held_screen_plan</code>, with the plan's binding on every step.</p>
+      <h3 class="text-accent-blue">Five Transports, the Same Rules</h3>
+      <p>WhatsApp, Slack, Discord, Matrix, Teams — each with its own transport and buttons, the same cards: masked arguments, Allow once / Deny at low and medium risk only.</p>
     </div>
   </div>
   <div v-click class="pdf-card-white feature-row">
     <div>
-      <h3 class="text-accent-teal">verb-ui — One Governed Path</h3>
-      <p><code>verbs::VerbRegistry</code>: snoozing something in Coming up from the home, the terminal, voice and an agent — always through the governed path.</p>
+      <h3 class="text-accent-teal">computer-use — Screen Plans on Cards</h3>
+      <p>A previewed plan of desktop actions parks as one card — decided with one answer. A deviation holds again on a fresh card; Stop all closes it.</p>
     </div>
   </div>
   <div v-click class="pdf-card-white feature-row">
     <div>
-      <h3 class="text-accent-blue">website — The Site's Views</h3>
-      <p>Web editor, onboarding, charter cards, site view and weekly review over <code>adk-website</code>'s desk, at <code>web::website::router</code>. Implies <code>web</code>.</p>
+      <h3 class="text-accent-blue">verb-ui &amp; website</h3>
+      <p>Snooze in Coming up from any surface — always through the governed path. The website's setup, onboarding and weekly review at <code>/ui/website</code>.</p>
     </div>
   </div>
 </div>
 
 <!--
-Experimental flags: five more chat adapters over the same channel contract, computer-use screen plans, the live camera pipeline, the website's views, and shared screen verbs.
+Experimental: five more chat adapters on the same contract, screen plans, shared screen verbs, the website's views — plus the desktop tray, an unpublished Tauri 2 app in desktop/, not a feature.
 -->
 
 ---
 
-<div class="kicker kicker-teal">09 / Live Camera</div>
+<div class="kicker">12 / Quick Start</div>
 
-# The Camera Surface (spec 3.7 §8.2)
-
-<div class="grid-3">
-  <div v-click class="pdf-card card-col">
-    <div class="step-num">01</div>
-    <h3 class="text-accent-blue">Facts, Hub, View Model</h3>
-    <p><code>camera</code>: a camera source's facts, the hub that drops every frame of a camera switched off or paused by Stop all, and the view model.</p>
-  </div>
-  <div v-click class="pdf-card card-col">
-    <div class="step-num step-num-teal">02</div>
-    <h3 class="text-accent-teal">Built with `cameras`</h3>
-    <p>Routes are served with <code>web</code> once the engine is built with <code>SurfaceEngineBuilder::cameras</code>.</p>
-  </div>
-  <div v-click class="pdf-card-blue card-col">
-    <div class="step-num">03</div>
-    <h3 class="text-accent-blue">Frame Pipeline</h3>
-    <p>With <code>vision-camera</code>, <code>camera::PipelineCameras</code> runs each camera through adk-vision's <code>StreamPipeline</code> and reports what it measured.</p>
-  </div>
-</div>
-
-<div v-click class="pdf-card" style="margin-top: 1.5rem;">
-  <p style="margin: 0;">
-    <strong>Evidence on the card.</strong> <code>CardMedia</code> and <code>EvidenceImage</code> show what would leave after redaction: what was covered, where it goes, what it costs, how long it is kept — and <code>short_digest</code> renders <code>sha256:c52ca5…ce7550</code>.
-  </p>
-</div>
-
-<!--
-The camera surface is spec 3.7's: facts, a hub that respects Stop all, and a view model. On the vision-camera flag it runs on adk-vision's frame pipeline.
--->
-
----
-
-<div class="kicker">10 / Feature Flags</div>
-
-# What Implies What
-
-<div class="table-wrap">
-
-| Feature | Implies | Served together with |
-| --- | --- | --- |
-| `mobile` | `web` | Web Push from the person's own kernel, pairing QR codes |
-| `website` | `web` | `web::website::router` |
-| `genui-apps` | `genui`, `web` | Framed sandboxed apps on their own origin |
-| `whatsapp` `slack` `discord` `matrix` `teams` | `channels` | Same kernel channel contract as Telegram |
-| `voice-live` | `voice` | Gemini Live + OpenAI Realtime compiled in |
-| `verb-ui` | — | With `web`: `web::verbs::router` |
-| `workflow` | — | With `web`: the Runs tab's routes |
-| `camera` | — | With `web`: `SurfaceEngineBuilder::cameras` |
-
-</div>
-
-<!--
-Feature flags compose: the phone and the site imply the web home, the five new chat adapters imply channels, and voice-live adds the live providers on top of voice.
--->
-
----
-
-<div class="kicker kicker-teal">11 / Enabling Surfaces</div>
-
-# Turning the Windows On
+# Wire It In
 
 <div class="grid-split grid-split-tight">
   <div>
 
 ```toml
-# Cargo.toml — pick the windows you open
 [dependencies]
-adk-surface = { version = "3.0.0", features = [
-    "web",       # HTTP API + page
-    "tui",       # terminal
-    "mobile",    # phone (implies web)
-    "voice",     # spoken allow / deny
-    "channels",  # Telegram doorbell
-] }
+adk-surface = { version = "3.0.0", features = ["web"] }
 ```
 
-  </div>
-  <div>
-
 ```rust
-// One engine — every window serves from it
-let engine = SurfaceEngine::builder(Arc::new(source)).build();
-
-// web: HTTP API under /api/surface + OpenAPI,
-//      page at /ui/
-let server = ServerBuilder::new(engine)
-    .add_api_routes()   // mounted, not hand-rolled
-    .add_root_routes()
-    .build()?;
-```
-
-  </div>
-</div>
-
-<div class="grid-3" style="margin-top: 1.25rem;">
-  <div v-click class="pdf-card pdf-card-tight">
-    <h3 class="text-accent-blue">tui</h3>
-    <p>Full screen, inline or JSON lines, decisions answered by key — the <code>adk-rust</code> binary's <code>tui</code> feature. No server to mount.</p>
-  </div>
-  <div v-click class="pdf-card pdf-card-tight">
-    <h3 class="text-accent-teal">mobile</h3>
-    <p>Implies <code>web</code>; <code>mobile::router</code> adds pairing QR codes, Web Push from the person's own kernel and "Confirm it's you".</p>
-  </div>
-  <div v-click class="pdf-card pdf-card-tight">
-    <h3 class="text-accent-blue">voice</h3>
-    <p>With <code>web</code>: <code>voice::router</code> and <code>voice::socket_routes</code> serve the view's socket for spoken answers.</p>
-  </div>
-</div>
-
-<!--
-Features are cargo flags. Web mounts through ServerBuilder, the terminal needs no server, mobile and voice plug their routers in next to the web home.
--->
-
----
-
-<div class="kicker kicker-teal">12 / Quickstart</div>
-
-# Drop It Into Your Agent
-
-<div class="grid-split grid-split-tight">
-  <div>
-
-```rust
-use std::sync::Arc;
-use adk_core::{InMemoryApprovalStore, StoreApprovalService};
-use adk_session::InMemorySessionService;
-use adk_surface::{Caller, LocalSource, Origin, SurfaceEngine, SurfaceKind};
-
 let source = LocalSource::builder("adk-rust")
-    .sessions(Arc::new(InMemorySessionService::new()))
-    .approvals(Arc::new(StoreApprovalService::new(Arc::new(InMemoryApprovalStore::new()))))
+    .sessions(sessions)
+    .approvals(approvals)
+    .kernel(kernel.clone(), "adk-rust")
     .build()?;
-let engine = SurfaceEngine::builder(Arc::new(source)).build();
-
-let me = Caller::human("ana", SurfaceKind::Phone, Origin::Touch);
-let status = engine.status(&me, None).await?;
-assert_eq!(status.decisions, 0);
+let engine = SurfaceEngine::builder(Arc::new(source))
+    .places([Place::phone(), Place::chat("Telegram")])
+    .build();
 ```
 
   </div>
-  <div class="stack-compact">
-    <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-blue">1. Build a Source</h3>
-      <p><code>LocalSource::builder</code> takes the session store the feed numbers events from, and the approval service decisions go through.</p>
-    </div>
-    <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-teal">2. Build the Engine</h3>
-      <p><code>SurfaceEngine::builder(source).build()</code> — no feature flag needed, the engine is always compiled.</p>
-    </div>
-    <div v-click class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-blue">3. Read as a Caller</h3>
-      <p>Every read and command carries a <code>Caller</code>: subject, <code>SurfaceKind</code> and <code>Origin</code> — all the way to the audit record.</p>
-    </div>
-  </div>
-</div>
-
-<!--
-Your agent's harness stays as it is: wrap it in a LocalSource, build the engine, read status as an authenticated caller. Ten lines, no renderer in sight.
--->
-
----
-
-<div class="kicker">13 / Sample</div>
-
-# Your Agent, Answered From Anywhere
-
-<div class="grid-split grid-split-tight">
   <div>
 
 ```rust
-// 1. Your harness runs the turns — wire it in
-let source = LocalSource::builder("adk-rust")
-    .sessions(Arc::new(InMemorySessionService::new()))
-    .approvals(Arc::new(StoreApprovalService::new(
-        Arc::new(InMemoryApprovalStore::new()))))
-    .harness(Arc::new(harness))   // or .kernel(..) / .runner(..)
-    .build()?;
-let engine = SurfaceEngine::builder(Arc::new(source)).build();
-engine.serve(Served::Website);    // name mounted parts
+// The web home's API beside the kernel's own
+// routes, behind the server's auth middleware,
+// and its page at /ui/.
+let builder = builder
+    .add_api_routes(adk_kernel::control::router(kernel))
+    .add_api_routes(adk_surface::web::router(engine.clone()))
+    .add_root_routes(adk_surface::web::home());
 
-// 2. A person opens the web home
-let me = Caller::human("ana", SurfaceKind::Web, Origin::Pointer);
-
-// 3. What waits for them — decision cards, oldest first
+// A chat adapter answers in process, with its
+// channel as the origin.
+let me = Caller::human("ana", SurfaceKind::Chat,
+    Origin::Chat { channel: "Telegram".into() });
 for card in engine.decisions(&me).await? {
-    println!("{} · {}", card.heading, card.status_text);
+    println!("{} · {} · {}", card.heading,
+        card.agent.display_name, card.risk_text);
 }
 ```
 
   </div>
-  <div class="stack-compact">
+</div>
+
+<div v-click class="pdf-card-blue" style="margin-top: 1rem;">
+  <p style="margin: 0;">
+    <strong>Three moves:</strong> build a <code>LocalSource</code> around your kernel, build one engine with the places you answer from, mount <code>web::router</code> and <code>web::home()</code> on your <code>ServerBuilder</code>.
+  </p>
+</div>
+
+<!--
+The real quick start: features web, a LocalSource over your kernel, one engine, routes mounted behind your auth middleware — then decisions as cards, in process.
+-->
+
+---
+
+<div class="kicker kicker-teal">13 / Chat</div>
+
+# The Telegram Doorbell
+
+<div class="grid-split grid-split-tight">
+  <div>
 
 ```rust
-// 4. Answer at the version seen
-let out = engine.execute(&me, Command::Decide {
-    decision_id: id,
-    version,                    // as the card showed it
-    answer: Answer::AllowOnce,
-    edited_args: None,
-    reason: None,
-    expanded: true,             // call shown in full
-    evidence: vec![],           // digests shown
-}).await?;
+let telegram = TelegramAdapter::builder(
+    std::env::var("TELEGRAM_BOT_TOKEN")?,
+).build()?;
+let gateway = ChannelGateway::builder(
+        Arc::new(kernel),
+        Arc::new(InMemoryChannelBindingStore::new()),
+    )
+    .sink(Arc::new(telegram.clone()))
+    .home_url("http://127.0.0.1:8080/ui/")
+    .doorbell(doorbell)
+    .build();
+gateway.start().await?;
+telegram.start(gateway).join().await?;
 ```
 
-  <div v-click class="pdf-card pdf-card-tight">
-    <h3 class="text-accent-blue">Same card, any window</h3>
-    <p>The Telegram doorbell, the terminal or the phone answers the same decision — the version seen, the rules of §7.2, and <code>SURFACE_AUDIT_ANSWER</code> written before it takes effect.</p>
   </div>
-  <div v-click class="pdf-card pdf-card-tight">
-    <h3 class="text-accent-teal">A running turn takes Send</h3>
-    <p><code>Command::Send</code> reaches a running turn as a steer; <code>Queue</code> waits for the session to be free. Oldest first, exactly once.</p>
-  </div>
+  <div class="stack-compact">
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue">The Card</h3>
+      <p>"Waiting for you · since 18:00", the call in plain words ("Write file"), agent and risk, <strong>Allow once</strong> / <strong>Deny</strong> — low and medium risk only, never the call's arguments (S-I5).</p>
+    </div>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-teal">Only a Pressed Button Answers</h3>
+      <p>Typed text is a message. Groups, bots, edits and media are ignored; <code>/start</code> loses a deep link's payload (S-I6).</p>
+    </div>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue">One Answer, Every Window</h3>
+      <p>The answer log tells every other surface "You said yes in Telegram". <code>adk-rust up</code> starts it when <code>TELEGRAM_BOT_TOKEN</code> is set.</p>
+    </div>
   </div>
 </div>
 
 <!--
-End to end: wire your harness into LocalSource, build one engine, read the decision cards as an authenticated caller, answer at the version seen. Everything after that — ordering, rules, audit, every renderer — is the engine's.
+TelegramAdapter is the kernel's ChannelSink for the telegram channel, reading updates by long polling. The gateway pairs accounts, starts turns, answers decisions and stops everything — and the answer log tells every other window where it was given.
 -->
 
 ---
@@ -561,16 +538,16 @@ layout: cover
 class: dark-bookend bookend-left
 ---
 
-<div class="bookend-eyebrow">Beta since 3.0.0 &nbsp;•&nbsp; docs.rs/adk-surface</div>
+<div class="bookend-eyebrow">Beta since 3.0.0 &nbsp;•&nbsp; STABILITY.md &nbsp;•&nbsp; docs.rs/adk-surface</div>
 
-# Decide Once.<br />Show It Everywhere
+# Decide Once.<br />Show It Everywhere.
 
 <p class="bookend-subtitle">
-Your agent decides once — feed, projection and commands reach every window, rules enforced by the engine, every answer in the audit.
+Feed, projection, commands and rules under every window — with an audit record behind every answer, and the version seen on every decision.
 </p>
 
 <div class="bookend-bar"></div>
 
 <!--
-Beta is new in 3.0.0. verb-ui and the WhatsApp, Slack, Discord, Matrix and Teams adapters are Experimental. Details in STABILITY.md on the adk-rust repo.
+Beta is new in 3.0.0; verb-ui and the WhatsApp, Slack, Discord, Matrix and Teams adapters are Experimental. Apache-2.0. Details in STABILITY.md on the adk-rust repo.
 -->
