@@ -59,8 +59,8 @@ Welcome. Today we'll separate two things that share the word "plugin": the Agent
   </div>
 </div>
 
-<div class="pdf-card pdf-card-tight" style="margin-top: 1.25rem;">
-  <p style="margin: 0; font-size: 0.85rem;"><strong>The right approach is to use both:</strong> Packaging Layer for distributing capabilities · Runtime Layer for runtime behavior</p>
+<div v-click   class="pdf-card pdf-card-tight" style="margin-top: 1.25rem;">
+  <p  style="margin: 0; font-size: 0.85rem;"><strong>The right approach is to use both:</strong> Packaging Layer for distributing capabilities · Runtime Layer for runtime behavior</p>
 </div>
 
 <!--
@@ -75,34 +75,44 @@ Welcome. Today we'll separate two things that share the word "plugin": the Agent
 
 <div class="grid-split">
   <div class="card-stack">
-    <p><strong>Portable Packaging Format</strong> — an open standard directory, not tied to any single provider, used to bundle related components so supported Agent Clients can discover and load them</p>
-    <div class="pdf-card pdf-card-tight">
+    <div v-click class="pdf-card pdf-card-tight">
       <h3 class="text-accent-blue"><code>plugin.json</code></h3>
-      <p>Required manifest: name, version, description, and schema</p>
+      <p>Required manifest: <code>$schema</code> and <code>name</code>; metadata fields like <code>version</code> and <code>description</code> are optional</p>
     </div>
-    <div class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-teal"><code>skills/</code></h3>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-teal"><code>assets/</code></h3>
+      <p>Optional portable assets; icon discovery lives here</p>
+    </div>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue"><code>skills/</code></h3>
       <p>Agent Skills, which may include <code>SKILL.md</code>, scripts, and references</p>
     </div>
-    <div class="pdf-card pdf-card-tight">
-      <h3 class="text-accent-blue"><code>mcp.json</code></h3>
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-teal"><code>mcp.json</code></h3>
       <p>MCP server configuration</p>
     </div>
-    <div class="pdf-card pdf-card-tight">
+    <div v-click class="pdf-card pdf-card-tight">
+      <h3 class="text-accent-blue"><code>hooks.json</code></h3>
+      <p>Portable hooks configuration for lifecycle events</p>
+    </div>
+    <div v-click class="pdf-card pdf-card-tight">
       <h3 class="text-accent-teal"><code>com.example.client/</code></h3>
       <p>Client-specific extensions in reverse-domain namespace form</p>
     </div>
   </div>
 
-  <div>
+  <div v-click>
 
 ```text
 my-plugin/
 ├── plugin.json          # Required manifest
+├── assets/              # Optional portable assets
+│   └── icon.png
 ├── skills/              # Optional Agent Skills
 │   └── <skill-name>/
 │       └── SKILL.md
 ├── mcp.json             # Optional MCP server definitions
+├── hooks.json           # Optional portable hooks
 └── com.example.client/  # Optional client-specific
                          #   extensions
 ```
@@ -126,7 +136,7 @@ An Agent Plugin is an open directory layout: one required manifest plus optional
       <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
     </svg>
     <h3>Fixed Locations</h3>
-    <p>Use standard locations such as <code>plugin.json</code>, <code>skills/</code>, and <code>mcp.json</code> without defining your own path mappings</p>
+    <p>Use standard locations such as <code>plugin.json</code>, <code>assets/</code>, <code>skills/</code>, <code>mcp.json</code>, and <code>hooks.json</code> without defining your own path mappings</p>
   </div>
   <div v-click class="pdf-card-white card-stack">
     <svg class="svg-icon text-accent-teal" viewBox="0 0 24 24" fill="currentColor">
@@ -166,7 +176,7 @@ Fixed locations, fault isolation, and a reverse-domain escape hatch let every cl
     <div class="kicker">Agent Plugins Package</div>
     <h2 class="card-title text-accent-slate">Packaging &amp; Distribution</h2>
     <p>A folder on disk or in a repository</p>
-    <p>Comprises <code>plugin.json</code>, <code>skills/</code>, and <code>mcp.json</code></p>
+    <p>Comprises <code>plugin.json</code>, <code>assets/</code>, <code>skills/</code>, <code>mcp.json</code>, and <code>hooks.json</code></p>
     <p>Loaded by supported Agent Clients, CLIs, or IDEs</p>
     <p>Focuses on portable, reusable capabilities</p>
   </div>
@@ -192,14 +202,14 @@ Same word, different jobs: a package is a folder consumed by clients; BasePlugin
 # The Role of Agent Plugins in ADK Work
 
 <div class="grid-split">
-  <div class="card-stack">
+  <div v-click class="card-stack">
     <div class="pdf-card pdf-card-tight">
       <h3 class="text-accent-blue">Used during development, not as a replacement for runtime mechanisms</h3>
       <p>Use ADK-focused packages such as <code>google-agents-cli</code> to give Coding Agents guidance for building, evaluating, and deploying ADK Agents</p>
     </div>
     <div class="pdf-card pdf-card-tight">
       <h3 class="text-accent-teal">Apply components in workflows</h3>
-      <p>Supported clients or CLIs can use Skills and MCP configuration during development</p>
+      <p>Supported clients or CLIs can use Skills, MCP configuration, and hooks during development</p>
     </div>
     <div class="pdf-card-blue pdf-card-tight">
       <h3 class="text-accent-blue">Keep responsibilities clearly separated</h3>
@@ -207,7 +217,7 @@ Same word, different jobs: a package is a folder consumed by clients; BasePlugin
     </div>
   </div>
 
-  <div class="stack-compact">
+  <div v-click class="stack-compact">
     <div class="pdf-card-white feature-row">
       <div>
         <h3>Use <code>BasePlugin</code> hooks for cross-cutting behavior</h3>
@@ -223,14 +233,15 @@ Same word, different jobs: a package is a folder consumed by clients; BasePlugin
     </div>
     <div class="pdf-card-white feature-row">
       <div>
-        <h3>Use Agent Plugins packages for development tooling</h3>
-        <p>Portable Skills and MCP configuration across clients</p>
+        <h3>Use Agent Plugins packages during development</h3>
+        <p>Portable Skills, MCP configuration, and hooks across clients</p>
       </div>
     </div>
     <div class="pill-wrap">
       <span class="roster-pill">google-agents-cli</span>
       <span class="roster-pill">SKILL.md</span>
       <span class="roster-pill">mcp.json</span>
+      <span class="roster-pill">hooks.json</span>
     </div>
   </div>
 </div>
@@ -265,6 +276,7 @@ Packages help you build; BasePlugin hooks govern runtime behavior. Keep the resp
     <div>
       <h3>Convert MCP config</h3>
       <p>Map entries in <code>mcp.json</code> to ADK <code>McpToolset</code></p>
+<p>Respect fixed fields, transports, placeholders, and per-server failure isolation</p>
     </div>
   </div>
   <div v-click class="pdf-card-blue feature-row">
@@ -277,7 +289,7 @@ Packages help you build; BasePlugin hooks govern runtime behavior. Keep the resp
 </div>
 
 <div class="pdf-card pdf-card-tight" style="margin-top: 0.875rem;">
-  <p style="margin: 0; font-size: 0.85rem;"><strong>Result:</strong> an ADK agent that adopts Skills and MCP Servers from standard packages</p>
+  <p v-click style="margin: 0; font-size: 0.85rem;"><strong>Result:</strong> an ADK agent that adopts Skills and MCP Servers from standard packages</p>
 </div>
 
 <!--
@@ -319,7 +331,7 @@ release-notes-plugin/
   </div>
 </div>
 
-<p style="margin-top: 1rem;">Example plugin structure for generating release notes from repository activity</p>
+<p v-click style="margin-top: 1rem;">Example plugin structure for generating release notes from repository activity</p>
 
 <!--
 A minimal real package: manifest, MCP config, and one skill that drafts release notes from repo activity.
@@ -333,20 +345,31 @@ A minimal real package: manifest, MCP config, and one skill that drafts release 
 
 <div class="grid-split">
   <div>
-    <div class="kicker"><code>plugin.json</code></div>
+    <div v-click class="kicker"><code>plugin.json</code></div>
+
+<div v-click>
 
 ```json
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "release-notes-plugin",
   "version": "1.0.0",
-  "description": "Generates structured release notes."
+  "description": "Generates structured release notes.",
+  "extensions": {
+    "com.example.client": {
+      "setting": true
+    }
+  }
 }
 ```
 
+</div>
+
   </div>
-  <div>
-    <div class="kicker kicker-teal"><code>skills/changelog-writer/SKILL.md</code></div>
+  <div >
+    <div v-click class="kicker kicker-teal"><code>skills/changelog-writer/SKILL.md</code></div>
+
+<div v-click>
 
 ```markdown
 ---
@@ -362,10 +385,12 @@ description: Draft concise release notes.
 3. Use repository MCP tools first.
 ```
 
+</div>
+
   </div>
 </div>
 
-<div class="pdf-card pdf-card-tight" style="margin-top: 1rem;">
+<div v-click  class="pdf-card pdf-card-tight" style="margin-top: 1rem;">
   <p style="margin: 0; font-size: 0.85rem;">This skill guides the agent to generate release notes using repository tool data instead of guessing commit details</p>
 </div>
 
@@ -382,8 +407,11 @@ The manifest declares identity against the agent-plugins.org schema; the skill i
 <div class="grid-split">
   <div>
 
+<div v-click>
+
 ```json
 {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
   "mcpServers": {
     "git-inspector": {
       "type": "stdio",
@@ -397,15 +425,20 @@ The manifest declares identity against the agent-plugins.org schema; the skill i
     },
     "docs-api": {
       "type": "streamable-http",
-      "url": "https://mcp.example.internal/docs"
+      "url": "https://mcp.example.internal/docs",
+      "headers": {
+        "X-Tenant": "public-tenant"
+      }
     }
   }
 }
 ```
 
+</div>
+
   </div>
   <div class="stack-compact">
-    <p>MCP servers can be defined over multiple transports</p>
+    <p v-click >MCP servers can be defined over multiple transports</p>
     <div v-click class="pdf-card pdf-card-tight">
       <h3 class="text-accent-blue"><code>stdio</code></h3>
       <p>Invokes a local process via <code>command</code> and <code>args</code></p>
@@ -414,7 +447,7 @@ The manifest declares identity against the agent-plugins.org schema; the skill i
       <h3 class="text-accent-teal"><code>streamable-http</code></h3>
       <p>Connects to an MCP server via URL</p>
     </div>
-    <div class="pdf-card-blue pdf-card-tight">
+    <div v-click class="pdf-card-blue pdf-card-tight">
       <p style="margin: 0;"><strong>Placeholders:</strong> <code>${PLUGIN_ROOT}</code> and <code>${PLUGIN_DATA}</code></p>
     </div>
   </div>
@@ -445,6 +478,7 @@ mcp.json declares servers over stdio or streamable-http, with placeholders the l
     <div class="step-num">03</div>
     <h3>Iterate mcpServers</h3>
     <p>Read <code>mcp.json</code> and iterate over each <code>mcpServers</code> entry</p>
+<p>Skip one bad server, keep other servers and component types loading</p>
   </div>
   <div v-click class="pdf-card card-col">
     <div class="step-num step-num-teal">04</div>
@@ -475,6 +509,9 @@ Six steps from manifest to a built LlmAgent, using ADK McpToolset connection par
 
 # Loader Structure: Split into 3 Functions
 
+
+<p v-click style="margin-top: 1.25rem;">Split loader responsibilities into three core functions</p>
+
 <div class="grid-3">
   <div v-click class="pdf-card-white card-col">
     <div class="kicker">Function 1</div>
@@ -485,6 +522,7 @@ Six steps from manifest to a built LlmAgent, using ADK McpToolset connection par
     <div class="kicker kicker-teal">Function 2</div>
     <h3 class="text-accent-teal"><code>load_mcp_toolsets(plugin_dir, plugin_data_dir)</code></h3>
     <p>Reads <code>mcp.json</code>, expands placeholders, and creates <code>McpToolset</code></p>
+<p>Keep command opaque; expand placeholders only where spec allows</p>
   </div>
   <div v-click class="pdf-card-white card-col">
     <div class="kicker">Function 3</div>
@@ -493,10 +531,10 @@ Six steps from manifest to a built LlmAgent, using ADK McpToolset connection par
   </div>
 </div>
 
-<p style="margin-top: 1.25rem;">Split loader responsibilities into three core functions</p>
 
 <!--
 Three functions keep responsibilities clean: skills to text, mcp.json to toolsets, and a builder that assembles the LlmAgent.
+Hooks stay separate so runtime policies do not mix with package loading.
 -->
 
 ---
@@ -512,7 +550,8 @@ Three functions keep responsibilities clean: skills to text, mcp.json to toolset
   </div>
   <div v-click class="pdf-card card-col">
     <h3 class="text-accent-teal">Secrets &amp; Authentication</h3>
-    <p><code>mcp.json</code> does not define a portable OAuth or secret format; pass tokens or API keys via environment variables or application configuration</p>
+    <p><code>mcp.json</code> does not define portable OAuth or secret format; pass tokens or API keys via environment variables or application configuration</p>
+<p>Headers are not secret storage; use client-managed auth instead</p>
   </div>
   <div v-click class="pdf-card card-col">
     <h3 class="text-accent-blue">Progressive Skill Loading</h3>
@@ -526,6 +565,58 @@ Three functions keep responsibilities clean: skills to text, mcp.json to toolset
 
 <!--
 Four caveats: respect placeholder scope, keep secrets out of mcp.json, load skills progressively, and isolate per-server failures.
+-->
+
+---
+
+<div class="kicker">13 / v1.1.0 Coverage</div>
+
+# Spec Coverage: What v1.1.0 Requires
+
+<div class="grid-3">
+  <div v-click class="pdf-card-white card-col">
+    <h3 class="text-accent-blue">Package model</h3>
+    <p><code>plugin.json</code> required at root</p>
+    <p><code>assets/</code> optional and reserved</p>
+    <p><code>skills/</code>, <code>mcp.json</code>, and <code>hooks.json</code> are fixed locations</p>
+  </div>
+  <div v-click class="pdf-card-white card-col">
+    <h3 class="text-accent-teal">Manifest and names</h3>
+    <p><code>$schema</code> must use 1.1.0 manifest schema</p>
+    <p><code>name</code> must be lowercase, 1-64 chars, no <code>--</code> or <code>..</code></p>
+    <p><code>extensions</code> holds namespace-keyed client data</p>
+  </div>
+  <div v-click class="pdf-card-white card-col">
+    <h3 class="text-accent-blue">Discovery and failure</h3>
+    <p>Missing fixed locations are not errors</p>
+    <p>Bad skill skips skill, bad server skips server, bad hook skips handler</p>
+    <p>Unknown component types get ignored</p>
+  </div>
+</div>
+
+<div class="grid-3" style="margin-top: 1rem;">
+  <div v-click class="pdf-card card-col">
+    <h3>Path rules</h3>
+    <p>Plugin-relative path starts with <code>./</code></p>
+    <p><code>command</code> never gets placeholder expansion</p>
+    <p><code>url</code>, headers, and <code>command</code> stay opaque</p>
+  </div>
+  <div v-click class="pdf-card card-col">
+    <h3>Placeholder scope</h3>
+    <p><code>${PLUGIN_ROOT}</code> and <code>${PLUGIN_DATA}</code> expand only where spec allows</p>
+    <p>Use in <code>stdio</code> <code>args</code>, <code>env</code>, and <code>cwd</code></p>
+    <p>Never in <code>command</code>, <code>url</code>, or headers</p>
+  </div>
+  <div v-click class="pdf-card-blue card-col">
+    <h3>Hooks and portability</h3>
+    <p>Portable hooks live in <code>hooks.json</code></p>
+    <p><code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code></p>
+    <p>Portable extensions use <code>extensions</code> and reverse-domain namespaces</p>
+  </div>
+</div>
+
+<!--
+v1.1.0 adds hooks, assets, exact manifest constraints, and stricter path and failure rules. This slide fills the spec gap.
 -->
 
 ---
@@ -550,7 +641,8 @@ Agent Plugins for distributing Skills and MCP Config · ADK BasePlugin for Runti
   <span class="roster-pill">plugin.json</span>
   <span class="roster-pill">skills/</span>
   <span class="roster-pill">mcp.json</span>
-  <span class="roster-pill roster-pill-primary">McpToolset</span>
+  <span class="roster-pill">hooks.json</span>
+  <span class="roster-pill">McpToolset</span>
   <span class="roster-pill">LlmAgent</span>
 </div>
 
