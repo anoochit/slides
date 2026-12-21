@@ -497,7 +497,6 @@ mcp.json declares servers over stdio or streamable-http, with placeholders the l
   </div>
 </div>
 
-<p style="margin-top: 0.875rem;">Example wiring using Python and ADK <code>McpToolset</code></p>
 
 <!--
 Six steps from manifest to a built LlmAgent, using ADK McpToolset connection params per transport.
