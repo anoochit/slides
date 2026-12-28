@@ -1,0 +1,6 @@
+allowBuilds:
+  playwright-chromium: true
+onlyBuiltDependencies:
+  - playwright-chromium
+  - esbuild
+  - vue-demi
